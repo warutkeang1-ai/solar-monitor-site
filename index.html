@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solar Monitor กฟส.ชุมแพ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#edf1f7;--card:#fff;--ink:#0f1b2d;--mut:#5a6b85;--line:#dbe3ee;--ac:#0b8f9c;--hr:11,143,156;--sun:#e0930b;--ok:#12a150;--warn:#d97706;--bad:#e5484d;--sh:0 6px 22px rgba(15,27,45,.07);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#060b17;--card:#0e1628;--ink:#e8eefb;--mut:#8fa1c4;--line:#1c2a47;--ac:#2ad0d9;--hr:42,208,217;--sun:#ffb938;--ok:#3ddc84;--warn:#ffb020;--sh:0 6px 22px rgba(0,0,0,.45);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#060b17;--card:#0e1628;--ink:#e8eefb;--mut:#8fa1c4;--line:#1c2a47;--ac:#2ad0d9;--hr:42,208,217;--sun:#ffb938;--ok:#3ddc84;--warn:#ffb020;--sh:0 6px 22px rgba(0,0,0,.45);color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans Thai",system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:16px 16px 36px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.brand{display:flex;gap:12px;align-items:center}
+.brand svg{flex:none}
+h1{margin:0;font-size:22px;line-height:1.2}
+.brand p{margin:0;color:var(--mut);font-size:13px}
+.right{display:flex;gap:10px;align-items:center}
+.pill{display:inline-flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);animation:pl 2s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(18,161,80,.5)}70%{box-shadow:0 0 0 8px rgba(18,161,80,0)}100%{box-shadow:0 0 0 0 rgba(18,161,80,0)}}
+#theme{border:1px solid var(--line);background:var(--card);color:var(--ink);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--sh);min-width:0}
+h2{margin:0 0 10px;font-size:16px}
+h2 small{font-weight:400;color:var(--mut);font-size:12.5px;margin-left:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.k .l{color:var(--mut);font-size:13px}
+.k .v{font-size:38px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.k .s{font-size:13px;color:var(--mut)}
+.up{color:var(--ok);font-weight:600}.dn{color:var(--bad);font-weight:600}
+.row{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;margin-top:12px}
+.hl{list-style:none;margin:0;padding:0}
+.hl li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.hl li:last-child{border:0}
+.st{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px}
+.hl b{display:block;font-size:14px}.hl span{color:var(--mut);font-size:13px}
+.chips{display:inline-flex;gap:4px;background:var(--bg);padding:3px;border-radius:99px}
+.chips button{border:0;background:none;color:var(--mut);font:inherit;font-size:13px;padding:4px 12px;border-radius:99px;cursor:pointer}
+.chips button.on{background:var(--ac);color:#fff}
+:root[data-theme="dark"] .chips button.on{color:#04222a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chips button.on{color:#04222a}}
+.ch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ch h2{margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:12px}
+.tile{position:relative;padding:14px 16px}
+.rk{position:absolute;right:14px;top:12px;color:var(--mut);font-size:12px}
+.tn{font-weight:600}
+.tv{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.chip{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:600;background:rgba(var(--hr),.14);color:var(--ac)}
+.chip.z{background:var(--bg);color:var(--mut)}
+.bar{height:6px;border-radius:9px;background:var(--bg);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:9px}
+.tf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;color:var(--mut)}
+svg text{fill:var(--mut);font-size:10px;font-family:inherit}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:420px}
+th{font-size:12.5px;color:var(--mut);font-weight:600;padding:8px;text-align:center}
+th:first-child,td:first-child{text-align:left}
+td{padding:6px 4px;text-align:center;font-variant-numeric:tabular-nums}
+td span{display:block;border-radius:8px;padding:6px 0}
+footer{color:var(--mut);font-size:12px;text-align:center;margin-top:18px}
+@media (max-width:860px){.row{grid-template-columns:1fr}.k .v{font-size:32px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.wrap{max-width:1440px}
+#fs{display:none}
+.err{display:none;background:rgba(229,72,77,.12);color:var(--bad);border-radius:12px;padding:8px 14px;font-size:13px;margin-bottom:12px}
+@media (min-width:900px){#fs{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--ink);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px}}
+@media (min-width:1100px){.wrap{padding:22px 28px 40px}h1{font-size:26px}.kpis{grid-template-columns:repeat(4,1fr)}.tiles{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:1500px){.k .v{font-size:46px}.tv{font-size:36px}}
+@media (max-width:600px){.wrap{padding:12px 12px 28px}h1{font-size:19px}.pill{font-size:12px}.kpis{grid-template-columns:1fr 1fr;gap:10px}.k .v{font-size:28px}.card{padding:14px}.tiles{grid-template-columns:1fr}.chips button{padding:4px 9px}}
+.pg{position:relative;height:14px;border-radius:99px;background:var(--bg);margin:24px 0 8px}
+.pg .f{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--sun))}
+.mk{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--mut);opacity:.55;font-style:normal}
+.mk span{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--mut);white-space:nowrap}
+.pg.s{height:8px;margin:20px 0 6px}.pg.s .mk{top:-3px;bottom:-3px}.pg.s .mk span{font-size:10px;top:-15px}
+.gh{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+.gh b{font-size:30px;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--sun)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+      <div><h1>Solar Monitor</h1><p>โซลาร์ภาคประชาชน · กฟส.ชุมแพ และสังกัด</p></div>
+    </div>
+    <div class="right"><span class="pill"><i class="dot"></i><span id="asof"></span></span><button id="fs" aria-label="แสดงเต็มจอ">⛶</button><button id="theme" aria-label="สลับโหมดสว่าง/มืด">◐</button></div>
+  </div>
+
+  <div class="err" id="err" role="status"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card" id="goal" style="margin-top:12px"></div>
+
+  <div class="row">
+    <div class="card"><h2>ยอดเพิ่มรายวัน<small>รวมทุกพื้นที่</small></h2><div id="trend"></div></div>
+    <div class="card"><h2>สถานะข้อมูลและการเฝ้าระวัง</h2><ul class="hl" id="health"></ul></div>
+  </div>
+
+  <div class="ch" style="margin-top:18px"><h2>รายพื้นที่<small id="cnt"></small></h2>
+    <div class="chips" id="chips"><button class="on" data-s="d">เพิ่มวันนี้</button><button data-s="t">ยอดรวม</button><button data-s="p">% ของเป้า</button><button data-s="n">ชื่อ</button></div></div>
+  <div class="tiles" id="tiles" style="margin-top:0"></div>
+
+  <div class="card" id="gcard" style="margin-top:12px"><h2>เป้าหมายรายพื้นที่<small>เกณฑ์ 30% · 70% · 100%</small></h2><div class="tw"><table><thead id="gh"></thead><tbody id="gb"></tbody></table></div></div>
+
+  <div class="card" style="margin-top:12px"><h2>ตารางความร้อน ยอดเพิ่มรายวันแยกพื้นที่<small>สีเข้ม = เพิ่มมาก</small></h2><div class="tw"><table><thead id="hh"></thead><tbody id="hb"></tbody></table></div></div>
+  <footer>ตัวเลขสรุปรายพื้นที่เท่านั้น ไม่มีข้อมูลส่วนบุคคลของลูกค้า</footer>
+</div>
+
+<script id="data" type="application/json">{"asOf": "24 ธ.ค. 2569 เวลา 16:05 น.", "sync": "24 ธ.ค. 16:05", "hist": "24 ธ.ค. 12:29", "stall": 2, "days": ["21/12", "22/12", "23/12", "24/12"], "tot": [["19/12", 449], ["20/12", 474], ["21/12", 503], ["22/12", 568], ["23/12", 633], ["24/12", 738]], "rej": {"r1": 0, "r2": 2}, "areas": [{"n": "ชุมแพ", "s": [234, 255, 271, 308], "g": [460, 1072, 1532]}, {"n": "ภูผาม่าน", "s": [71, 71, 79, 83], "g": [162, 377, 539]}, {"n": "ภูเวียง", "s": [46, 49, 54, 63], "g": [302, 706, 1008]}, {"n": "สีชมพู", "s": [50, 60, 61, 73], "g": [301, 702, 1003]}, {"n": "หนองนาคำ", "s": [8, 15, 22, 47], "g": [90, 209, 299]}, {"n": "หนองเรือ", "s": [75, 86, 108, 114], "g": [455, 1062, 1517]}, {"n": "เวียงเก่า", "s": [19, 32, 38, 50], "g": [81, 189, 270]}], "histWarn": true}</script>
+
+<script>
+const FALLBACK=JSON.parse(document.getElementById('data').textContent);
+const DATA_URL='./data.json',REFRESH_MS=300000;
+let D=FALLBACK,key='d',T,total,today,yday,idle,pct;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('th-TH');
+const sg=n=>n>0?'+'+fmt(n):fmt(n);
+const L=a=>a[a.length-1];
+
+function compute(){
+  D.areas.forEach(a=>{const n=a.s.length;a.t=a.s[n-1];a.d=a.s[n-1]-a.s[n-2];a.p=n>2?a.s[n-2]-a.s[n-3]:0});
+  T=D.tot;total=L(T)[1];today=total-T[T.length-2][1];yday=T.length>2?T[T.length-2][1]-T[T.length-3][1]:0;
+  idle=D.areas.filter(a=>a.d===0).length;pct=yday?Math.round((today-yday)/yday*100):0;
+}
+function kpis(){
+  const K=[
+   {l:'ผู้ลงทะเบียนสำเร็จ',v:fmt(total),s:'<span class="up">'+sg(today)+'</span> จากเมื่อวาน'},
+   {l:'เพิ่มวันนี้',v:sg(today),s:'เมื่อวาน '+sg(yday)+' · <span class="'+(pct>=0?'up':'dn')+'">'+(pct>=0?'+':'')+pct+'%</span>'},
+   {l:'พื้นที่ที่ยอดนิ่งวันนี้',v:idle+'/'+D.areas.length,s:idle?'ควรตรวจพื้นที่ที่ยอดไม่ขยับ':'ทุกพื้นที่มียอดเพิ่ม'},
+   {l:'ไม่ผ่านตรวจสอบสิทธิ์',v:fmt(D.rej.r1+D.rej.r2),s:'R1 '+D.rej.r1+' · R2 '+D.rej.r2+' ราย'}];
+  $('#kpis').innerHTML=K.map(k=>'<div class="card k"><div class="l">'+esc(k.l)+'</div><div class="v">'+k.v+'</div><div class="s">'+k.s+'</div></div>').join('');
+}
+function trend(){
+  const b=T.slice(1).map((r,i)=>[r[0],r[1]-T[i][1]]);
+  const W=420,H=190,p=26,mx=(Math.max(...b.map(x=>x[1]))||1)*1.15,bw=(W-2*p)/b.length;
+  $('#trend').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="กราฟแท่งยอดเพิ่มรายวัน"><line x1="'+p+'" x2="'+(W-p)+'" y1="'+(H-p)+'" y2="'+(H-p)+'" stroke="var(--line)"/>'+
+   b.map((x,i)=>{const h=Math.max(0,x[1])/mx*(H-2*p-14),cx=p+i*bw+bw/2,last=i===b.length-1;
+    return '<rect x="'+(cx-bw*.3)+'" y="'+(H-p-h)+'" width="'+bw*.6+'" height="'+h+'" rx="7" fill="'+(last?'var(--sun)':'var(--ac)')+'" opacity="'+(last?1:.75)+'"/><text x="'+cx+'" y="'+(H-p-h-6)+'" text-anchor="middle" style="font-weight:600;font-size:11px;fill:var(--ink)">'+sg(x[1])+'</text><text x="'+cx+'" y="'+(H-9)+'" text-anchor="middle">'+esc(x[0])+'</text>'}).join('')+'</svg>';
+}
+function health(){
+  const top=D.areas.slice().sort((a,b)=>b.d-a.d)[0];
+  const hs=[
+   ['var(--ok)','ซิงก์ชีต5 ล่าสุด '+D.sync,'ข้อมูลต้นทางอัปเดตวันละครั้ง ซิงก์เข้าระบบเป็นรอบ'],
+   [D.histWarn?'var(--warn)':'var(--ok)','บันทึกประวัติ ล่าสุด '+D.hist,D.histWarn?'ตามหลังการซิงก์หนึ่งรอบ จะตามทันในรอบบันทึกถัดไป':'ตรงกับรอบซิงก์'],
+   [idle?'var(--bad)':'var(--ok)','เฝ้าระวังยอดไม่ขยับ',idle?idle+' พื้นที่ไม่มียอดเพิ่มวันนี้':'ทุกพื้นที่ขยับ (เกณฑ์แจ้งเตือน '+D.stall+' วันทำการ)'],
+   ['var(--ok)','พื้นที่ที่เพิ่มเร็วสุดวันนี้',top.n+' '+sg(top.d)+' ราย']];
+  $('#health').innerHTML=hs.map(h=>'<li><i class="st" style="background:'+h[0]+'"></i><div><b>'+esc(h[1])+'</b><span>'+esc(h[2])+'</span></div></li>').join('');
+}
+function spark(s){
+  const W=96,H=30,mn=Math.min(...s),mx=Math.max(...s),x=i=>2+i*(W-4)/(s.length-1),y=v=>H-3-(v-mn)/((mx-mn)||1)*(H-8);
+  return '<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><polyline points="'+s.map((v,i)=>x(i)+','+y(v)).join(' ')+'" fill="none" stroke="var(--ac)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+x(s.length-1)+'" cy="'+y(L(s))+'" r="3" fill="var(--sun)"/></svg>';
+}
+function tiles(){
+  const r=D.areas.slice().sort((a,b)=>key==='n'?a.n.localeCompare(b.n,'th'):key==='t'?b.t-a.t:key==='p'?(b.pc||0)-(a.pc||0):b.d-a.d||b.t-a.t);
+  $('#cnt').textContent=r.length+' พื้นที่';
+  $('#tiles').innerHTML=r.map((a,i)=>'<div class="card tile"><span class="rk">#'+(i+1)+'</span><div class="tn">'+esc(a.n)+'</div><div class="tv">'+fmt(a.t)+'</div><span class="chip'+(a.d?'':' z')+'">'+sg(a.d)+' วันนี้</span>'+pbar(a)+'<div class="tf"><span>เมื่อวาน '+sg(a.p)+' · '+(a.d>a.p?'<b class="up">เร่งขึ้น</b>':a.d<a.p?'ชะลอลง':'คงที่')+'</span>'+spark(a.s)+'</div></div>').join('');
+}
+function heat(){
+  const ds=D.days.slice(1);
+  const mx=Math.max(1,...D.areas.map(a=>Math.max(...a.s.slice(1).map((v,i)=>v-a.s[i]))));
+  $('#hh').innerHTML='<tr><th>พื้นที่</th>'+ds.map(d=>'<th>'+esc(d)+'</th>').join('')+'<th>รวม '+ds.length+' วัน</th></tr>';
+  $('#hb').innerHTML=D.areas.slice().sort((a,b)=>b.d-a.d).map(a=>{const dl=a.s.slice(1).map((v,i)=>v-a.s[i]);
+   return '<tr><td><b>'+esc(a.n)+'</b></td>'+dl.map(v=>'<td><span style="background:rgba(var(--hr),'+(.08+Math.max(0,v)/mx*.6).toFixed(2)+')">'+sg(v)+'</span></td>').join('')+'<td><b>'+sg(dl.reduce((x,y)=>x+y,0))+'</b></td></tr>'}).join('');
+}
+let G={on:false,g:[0,0,0]};
+const MS=['30%','70%','100%'];
+function goalCalc(){
+  G={on:D.areas.every(a=>a.g),g:[0,0,0]};
+  if(!G.on)return;
+  D.areas.forEach(a=>{a.pc=a.t/a.g[2]*100;a.nx=a.t<a.g[0]?0:a.t<a.g[1]?1:a.t<a.g[2]?2:3;a.rem=a.nx<3?a.g[a.nx]-a.t:0;a.g.forEach((v,i)=>G.g[i]+=v)});
+}
+function mk(){return '<i class="mk" style="left:30%"><span>30%</span></i><i class="mk" style="left:70%"><span>70%</span></i>'}
+function pbar(a){
+  if(!G.on)return '';
+  return '<div class="pg s"><i class="f" style="width:'+Math.min(100,a.pc)+'%"></i>'+mk()+'</div><div class="tf"><span>'+a.pc.toFixed(1)+'% ของเป้า '+fmt(a.g[2])+'</span><span>'+(a.nx<3?'ถัดไป '+MS[a.nx]+' อีก '+fmt(a.rem):'<b class="ok">ถึงเป้าแล้ว</b>')+'</span></div>';
+}
+function goal(){
+  const el=$('#goal');
+  if(!G.on){el.style.display='none';return}
+  el.style.display='';
+  const g=G.g,pc=total/g[2]*100,nx=total<g[0]?0:total<g[1]?1:total<g[2]?2:3;
+  const avg=T.length>3?[1,2,3].map(i=>T[T.length-i][1]-T[T.length-i-1][1]).reduce((x,y)=>x+y,0)/3:0;
+  const eta=nx<3&&avg>0?Math.ceil((g[nx]-total)/avg):0;
+  el.innerHTML='<div class="gh"><h2 style="margin:0">ความคืบหน้าเทียบเป้าหมายรวม<small>เกณฑ์ 30% · 70% · 100%</small></h2><span><b>'+pc.toFixed(1)+'%</b> <span style="color:var(--mut)">'+fmt(total)+' / '+fmt(g[2])+'</span></span></div>'+
+   '<div class="pg"><i class="f" style="width:'+Math.min(100,pc)+'%"></i>'+mk()+'</div>'+
+   '<div class="tf"><span>เป้า 30% = '+fmt(g[0])+' · 70% = '+fmt(g[1])+' · 100% = '+fmt(g[2])+'</span><span>'+(nx<3?'ถึง '+MS[nx]+' ต้องเพิ่มอีก '+fmt(g[nx]-total)+(eta?' (ประมาณ '+eta+' วัน ที่ความเร็วเฉลี่ย 3 วันล่าสุด '+sg(Math.round(avg))+'/วัน)':''):'<b class="ok">ถึงเป้า 100% แล้ว</b>')+'</span></div>';
+}
+function gtable(){
+  const c=document.getElementById('gcard');
+  if(!G.on){c.style.display='none';return}
+  c.style.display='';
+  $('#gh').innerHTML='<tr><th>พื้นที่</th><th>ยอดปัจจุบัน</th><th>เป้า 30%</th><th>เป้า 70%</th><th>เป้า 100%</th><th>ความคืบหน้า</th></tr>';
+  $('#gb').innerHTML=D.areas.slice().sort((a,b)=>b.pc-a.pc).map(a=>'<tr><td><b>'+esc(a.n)+'</b></td><td><b>'+fmt(a.t)+'</b></td>'+a.g.map(v=>'<td'+(a.t>=v?' class="ok"':'')+'>'+(a.t>=v?'✓ ':'')+fmt(v)+'</td>').join('')+'<td style="min-width:130px"><div class="bar"><i style="width:'+Math.min(100,a.pc)+'%"></i></div><small>'+a.pc.toFixed(1)+'%</small></td></tr>').join('');
+}
+function renderAll(){compute();goalCalc();$('#asof').textContent='ข้อมูล ณ '+D.asOf;kpis();goal();trend();health();tiles();gtable();heat()}
+
+async function load(){
+  try{
+    const r=await fetch(DATA_URL+'?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error(r.status);
+    D=await r.json();$('#err').style.display='none';
+  }catch(e){
+    $('#err').textContent='โหลดข้อมูลล่าสุดไม่สำเร็จ กำลังแสดงข้อมูลที่โหลดไว้ก่อนหน้า';$('#err').style.display='block';
+  }
+  renderAll();
+}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;key=b.dataset.s;document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('on',x===b));tiles()});
+$('#fs').addEventListener('click',()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});
+const root=document.documentElement;
+try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}
+$('#theme').addEventListener('click',()=>{
+  const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme=dark?'light':'dark';
+  try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}
+});
+renderAll();
+if(location.protocol!=='file:'){load();setInterval(load,REFRESH_MS)}
+</script>
+</body>
+</html>
